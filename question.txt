@@ -1,0 +1,28 @@
+
+1. Quels sont les invariants de la classe ?
+
+Invariants : le numéro et le matricule ne sont pas vides ; le solde est positif ou nul ;
+le solde est égal à la somme des recharges moins la somme des paiements enregis
+trés dans l’historique ; le dernier soldeApres de l’historique est égal au solde courant.
+
+2.Pourquoi un solde insuffisant donne-t-il false, alors qu’un montant négatif lève une exception ?
+
+false, alors qu’un montant négatif lève une
+un solde insuffisant est une situation normale de la vie d’une carte : l’appelant
+doit s’y attendre et la traiter, d’où un bool marqué [[nodiscard]]. Un montant né
+gatif ou une opération sur une carte bloquée révèlent une erreur de l’appelant
+(données non validées, oubli de vérifier l’état) : une exception la signale sans qu’on
+puisse l’ignorer. Cette distinction sera approfondie au chapitre 15.
+
+3.Pourquoi n’y a-t-il pas de méthode setSolde ?
+
+SetSolde permettrait de fixer n’importe quel solde, y compris négatif, et de désyn
+chroniser le solde et l’historique : il romprait deux invariants. Le solde ne change que
+par des opérations métier (recharger, payer), qui garantissent la cohérence.
+
+4.Une opération de l’historique est-elle mieux représentée par une struct ou une class ?
+
+Une struct : une opération est un simple enregistrement de données, sans invariant
+propre ; c’est la CarteCampus qui garantit la cohérence de son historique. Remarquez
+que la méthode historique() ne donne qu’un accès en lecture : personne ne peut
+ajouter une fausse opération.
