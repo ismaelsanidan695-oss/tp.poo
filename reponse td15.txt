@@ -1,0 +1,25 @@
+1. Pourquoi chaque ligne renvoie-t-elle un std::expected plutôt que de lever une excep
+tion ?
+
+Une ligne invalide est une erreur fréquente et attendue (fichiers saisis à la main) ;
+on veut toutes les collecter pour les présenter ensemble. Avec des exceptions, il
+faudrait intercepter à chaque ligne : coûteux et lourd. std::expected rend l’erreur lo
+cale et bon marché.
+2.Pourquoi l’import global lève-t-il une exception plutôt que de renvoyer un
+std::expected ?
+
+L’échec global est rare et sera traité loin (dans l’interface, qui affiche la liste). L’ex
+ception le propage automatiquement à travers les couches intermédiaires.
+
+3.Quelles étapes de importer peuvent échouer ? Pourquoi la garantie est-elle forte ?
+Peuvent échouer : l’analyse (erreurs de format, collectées), les allocations des vec
+teurs nouvelles, erreurs et resultat (std::bad_alloc), la copie de saisies_. Aucune
+de ces opérations ne modifie saisies_. La seule modification est swap, qui ne peut
+pas échouer. Donc, quelle que soit l’étape qui échoue, le carnet reste exactement
+dans son état antérieur : c’est la garantie forte, obtenue par « préparer sur une co
+pie, puis échanger ».
+
+4.Pourquoi les erreurs sont-elles stockées derrière un std::shared_ptr ?
+une exception doit pouvoir être copiée sans lever (section 15.7.3). Copier un
+std::vector<std::string> peut lever std::bad_alloc ; copier un std::shared_ptr ne le
+peut pas. C’est la technique qu’utilise std::runtime_error pour son message.
